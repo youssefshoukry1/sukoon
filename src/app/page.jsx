@@ -3,11 +3,32 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Truck, ThumbsUp, Medal, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Truck, ThumbsUp, CheckCircle2 } from 'lucide-react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import 'swiper/css';
 import Image from "next/image";
+import StudyProblems from './StudyProblems';
+import CushionFeatures from './CushionFeatures';
+
+function HeroPhoto({ className, ...imageProps }) {
+  const [status, setStatus] = useState('loading');
+
+  return (
+    <span className="relative block bg-sand">
+      {status === 'loading' && (
+        <span aria-hidden="true" className="absolute inset-0 bg-terra/30 motion-safe:animate-pulse" />
+      )}
+      <Image
+        {...imageProps}
+        onLoad={() => setStatus('ready')}
+        onError={() => setStatus('error')}
+        className={`relative ${className} motion-safe:transition-[opacity,transform] motion-safe:duration-500 ${status === 'ready' ? 'opacity-100' : 'opacity-0'}`}
+      />
+    </span>
+  );
+}
+
 export default function Home() {
   const heroSwiper = useRef(null);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -142,7 +163,7 @@ export default function Home() {
                           if (heroSwiper.current?.allowClick) setIsImageZoomed(value => !value);
                         }}
                       >
-                        <Image src={src} alt={index === 0 ? "كوشن سكون في الحقيبة" : "كوشن سكون من الأمام"}
+                        <HeroPhoto src={src} alt={index === 0 ? "كوشن سكون في الحقيبة" : "كوشن سكون من الأمام"}
                           width={240} height={150} quality={100} priority={index === 0}
                           className="w-full h-[100px] sm:h-[120px] md:h-[150px] object-cover" />
                       </button>
@@ -197,13 +218,13 @@ export default function Home() {
                         className="group overflow-hidden rounded-2xl shadow-md border-2 border-cream/80 relative cursor-pointer"
                         onClick={(e) => { e.stopPropagation(); setZoomedSubImage(img_v); }}
                       >
-                        <Image
+                        <HeroPhoto
                           src={img_v}
                           alt={`sub-image`}
                           width={280}
                           height={140}
                           quality={100}
-                          className="w-full h-[100px] sm:h-[120px] md:h-[140px] object-cover transition-transform duration-500 group-hover:scale-110"
+                          className="w-full h-[100px] sm:h-[120px] md:h-[140px] object-cover motion-safe:group-hover:scale-110"
                         />
                       </div>
                     </SwiperSlide>
@@ -262,65 +283,11 @@ export default function Home() {
         ))}
       </div>
 
-      {/* PROBLEM SECTION */}
-      <div className="py-16 px-6 md:px-[5%] max-w-[1100px] mx-auto text-center">
-        <div className="text-[11px] tracking-[3px] uppercase text-terra font-bold mb-3">المشكلة</div>
-        <div className="font-playfair text-[28px] md:text-[30px] text-deep mb-10 leading-[1.3]">
-          4 – 8 ساعات يومياً على مقاعد مش مريحة
-        </div>
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={staggerContainer}
-        >
-          {[
-            { icon: ShieldCheck, title: "تعب في الظهر", desc: "الجلوس الطويل من غير دعم بيسبب ألم مزمن يأثر على تركيزك" },
-            { icon: Medal, title: "قلة التركيز", desc: "لما جسمك مش مرتاح، دماغك بتفضل تفكر في الألم مش في المذاكرة" },
-            { icon: Truck, title: "السنتر والبيت", desc: "بتنتقل بين أماكن كتير وكل مكان فيه مقعد مختلف ومش مريح" }
-          ].map((prob, i) => (
-            <motion.div key={i} variants={fadeUp} className="bg-white rounded-2xl p-6 border border-sand hover:-translate-y-1 transition-transform hover:shadow-lg duration-300">
-              <div className="w-12 h-12 bg-terra-light rounded-full mx-auto mb-4 flex items-center justify-center">
-                <prob.icon color="var(--color-terra)" />
-              </div>
-              <h3 className="text-[15px] text-dark font-semibold mb-2">{prob.title}</h3>
-              <p className="text-[13px] text-muted leading-[1.6]">{prob.desc}</p>
-            </motion.div>
-          ))}
-        </motion.div>
-      </div>
+      <StudyProblems />
 
       {/* FEATURES */}
       <div id="features" className="pb-16 px-6 md:px-[5%] max-w-[1100px] mx-auto">
-        <div className="text-[11px] tracking-[3px] uppercase text-terra font-bold mb-3 text-center md:text-right">الحل</div>
-        <div className="font-playfair text-[28px] md:text-[30px] text-deep mb-10 leading-[1.3] text-center md:text-right">
-          Sukoon — صُمِّم عشانك إنت
-        </div>
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={staggerContainer}
-        >
-          {[
-            { title: "لاتكس طبيعي 100%", desc: "الحشوة من لاتكس طبيعي بتوزع ضغط جسمك بالتساوي وبتحافظ على شكلها لفترة طويلة" },
-            { title: "غطاء من الكتان الفاخر", desc: "مضاد للتعرق، ناعم جداً ومناسب للجلوس لساعات طويلة، وتقدر تفكه وتغسله بسهولة" },
-            { title: "محمول وسهل الاستخدام", desc: "بفضل اليد المدمجة، تقدر تاخده معاك السنتر أو تستخدمه في البيت على مكتبك" },
-            { title: "قاعدة غير قابلة للانزلاق", desc: "ثبات تام على أي نوع من الكراسي، سواء خشب أو بلاستيك، مش هيتحرك من مكانه" }
-          ].map((feat, i) => (
-            <motion.div key={i} variants={fadeUp} className="bg-white rounded-2xl p-6 border border-sand flex gap-4 items-start hover:-translate-y-1 transition-transform hover:shadow-md duration-300">
-              <div className="w-11 h-11 bg-[#F0F6F3] rounded-xl flex items-center justify-center shrink-0 border border-[#C8DDD6]">
-                <CheckCircle2 color="var(--color-deep)" size={20} />
-              </div>
-              <div>
-                <h3 className="text-[14px] text-deep font-semibold mb-1">{feat.title}</h3>
-                <p className="text-[12px] text-muted leading-[1.6]">{feat.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+        <CushionFeatures />
 
         {/* SPECS */}
         <motion.div
