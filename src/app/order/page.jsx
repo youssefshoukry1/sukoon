@@ -1,13 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Truck, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
+const API = process.env.NEXT_PUBLIC_API_URL || 'https://sukoon-api-w5fb.onrender.com/api';
+const ORDER_API = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development'
+  ? 'http://localhost:4000/api' : API);
+const optionLabel = product => product.optionNumber
+  ? `الخيار ${product.optionNumber.toLocaleString('ar-EG')}` : product.name;
+const checkoutName = product => product.optionNumber ? 'كوشن Sukoon' : product.name;
+
 export default function OrderPage() {
+  const reduceMotion = useReducedMotion();
+  const [products, setProducts] = useState([]);
+  const [productId, setProductId] = useState('');
+  const [catalogState, setCatalogState] = useState('loading');
+  const [attempt, setAttempt] = useState(0);
+  const selected = products.find(product => product._id === productId) ?? products[0];
+  useEffect(() => {
+    const controller = new AbortController();
+    axios.get(`${API}/product`, { signal: controller.signal }).then(({ data }) => {
+      setProducts(data.data.slice().sort((a, b) => (a.optionNumber ?? Infinity) - (b.optionNumber ?? Infinity)));
+      setCatalogState('ready');
+    }).catch(() => {
+      if (!controller.signal.aborted) setCatalogState('error');
+    });
+    return () => controller.abort();
+  }, [attempt]);
   const [loading, setLoading] = useState(false);
   const SHIPPING_COST = 50;
 
@@ -26,20 +49,19 @@ export default function OrderPage() {
       [name]: name === 'quantity' ? parseInt(value) || 1 : value
     }));
   };
-  const Main_Image_Link = "https://res.cloudinary.com/dgksfb9g4/image/upload/f_auto,q_auto/v1782316928/Artboard_6_htbvtx.png"
-
-  const pricePerUnit = 297;
+  const pricePerUnit = selected?.price ?? 0;
   const totalPrice = (formData.quantity * pricePerUnit) + SHIPPING_COST;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!selected || loading) return;
     setLoading(true);
 
     try {
       // Connect to the backend
-      await axios.post('https://sukoon-api-w5fb.onrender.com/api/orders', {
+      const { data: { data: order } } = await axios.post(`${ORDER_API}/orders`, {
         ...formData,
-        totalPrice
+        productId: selected._id
       });
 
       // Send Email Notification via EmailJS
@@ -52,8 +74,13 @@ export default function OrderPage() {
             customerName: formData.customerName,
             phoneNumber: formData.phoneNumber,
             location: formData.location,
-            quantity: formData.quantity,
-            totalPrice: totalPrice,
+            productName: order.productName,
+            productOption: optionLabel({ ...order, name: order.productName }),
+            productId: order.productId,
+            unitPrice: order.unitPrice,
+            // The existing hosted template renders the quantity line.
+            quantity: `${order.quantity} × ${optionLabel({ ...order, name: order.productName })}`,
+            totalPrice: order.totalPrice,
           }
         });
       } catch (emailErr) {
@@ -61,6 +88,7 @@ export default function OrderPage() {
       }
 
       toast.success('تم تسجيل طلبك بنجاح! هنتواصل معاك قريب.');
+      setProductId('');
       setFormData({
         customerName: '',
         phoneNumber: '',
@@ -102,6 +130,30 @@ export default function OrderPage() {
           <p className="text-[13px] text-muted mb-8">أدخل بياناتك وسيتم التواصل معك لتأكيد الشحن</p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            <fieldset disabled={loading}>
+              <legend className="mb-3 font-semibold text-deep">اختر المنتج</legend>
+              <div className="grid grid-cols-2 gap-3">
+                {products.map(product => (
+                  <label key={product._id} className="relative cursor-pointer">
+                    <input type="radio" name="productId" value={product._id} required
+                      aria-label={product.optionNumber === 1 ? 'كوشن Sukoon المستطيل' : product.optionNumber === 2 ? 'كوشن Sukoon المنحني' : product.name}
+                      checked={selected?._id === product._id} onChange={() => setProductId(product._id)}
+                      className="peer sr-only" />
+                    <span className="relative flex h-full flex-col overflow-hidden rounded-xl border-2 border-sand transition-shadow peer-checked:border-deep peer-checked:bg-deep/5 peer-checked:ring-2 peer-checked:ring-deep peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-deep">
+                      {product.image && <img src={product.image} alt="" className="aspect-[8/5] w-full object-cover" />}
+                      <span className="p-2 text-sm">{checkoutName(product)} · {product.price} ج</span>
+                    </span>
+                    {selected?._id === product._id && (
+                      <CheckCircle2 aria-hidden="true" size={26} className="pointer-events-none absolute -top-2 -left-2 rounded-full bg-deep p-1 text-white shadow-sm" />
+                    )}
+                  </label>
+                ))}
+              </div>
+              {catalogState === 'loading' && <p role="status">جارٍ تحميل المنتجات…</p>}
+              {catalogState === 'error' && <button type="button" onClick={() => { setCatalogState('loading'); setAttempt(n => n + 1); }}>تعذّر تحميل المنتجات. أعد المحاولة</button>}
+              {catalogState === 'ready' && !products.length && <p>لا توجد منتجات متاحة حاليًا</p>}
+            </fieldset>
+            <fieldset disabled={!selected || loading} className="space-y-5 disabled:opacity-60">
             <div>
               <label className="block text-[13px] text-muted mb-2 font-semibold">الاسم بالكامل</label>
               <input 
@@ -142,22 +194,39 @@ export default function OrderPage() {
               ></textarea>
             </div>
 
-            <div>
-              <label className="block text-[13px] text-muted mb-2 font-semibold">طريقة الدفع</label>
-              <div className="flex gap-4">
-                <label className="flex-1 cursor-pointer">
-                  <input type="radio" name="paymentMethod" value="Cash on Delivery" checked={formData.paymentMethod === 'Cash on Delivery'} onChange={handleChange} className="peer sr-only" />
-                  <div className="border-2 border-sand rounded-xl p-4 text-center peer-checked:border-terra peer-checked:bg-terra-light/20 transition-all">
-                    <Truck className="mx-auto mb-2 text-terra" size={24} />
-                    <div className="text-[13px] font-semibold text-deep">الدفع عند الاستلام</div>
-                  </div>
-                </label>
-              </div>
-            </div>
+            <motion.p
+              dir="rtl"
+              initial={{ '--payment-progress': reduceMotion ? 1 : 0 }}
+              whileInView={{ '--payment-progress': 1 }}
+              viewport={{ once: true, amount: 0.8 }}
+              transition={{ duration: reduceMotion ? 0 : 0.85, ease: 'easeInOut' }}
+              className="flex items-center justify-between gap-2 text-[13px] font-semibold text-deep"
+            >
+              <span className="shrink-0">طريقة الدفع:</span>
+              <span
+                className="relative flex min-h-6 items-center"
+                style={{ '--truck-offset': 'calc((100% - 24px) * var(--payment-progress))' }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1/2 -translate-y-1/2 text-terra"
+                  style={{ left: 'var(--truck-offset)' }}
+                >
+                  <Truck size={24} />
+                </span>
+                <span
+                  className="pr-8 text-xs font-normal opacity-80"
+                  style={{ clipPath: 'inset(0 calc(100% - var(--truck-offset)) 0 0)' }}
+                >
+                  الدفع عند الاستلام
+                </span>
+              </span>
+            </motion.p>
 
+            </fieldset>
             <button 
               type="submit" 
-              disabled={loading}
+              disabled={!selected || loading}
               className="w-full bg-terra text-white rounded-xl py-4 font-semibold text-[16px] hover:bg-opacity-90 transition-opacity flex items-center justify-center gap-2 mt-8 disabled:opacity-70"
             >
               {loading ? <Loader2 className="animate-spin" /> : 'تأكيد الطلب'}
@@ -173,24 +242,24 @@ export default function OrderPage() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="bg-deep rounded-2xl p-5 md:p-8 text-cream  top-24 order-1 lg:order-2 shadow-lg"
+          className="order-1 rounded-2xl bg-deep p-5 text-cream shadow-lg md:p-8 lg:order-2"
         >
           <h2 className="text-[16px] md:text-[18px] font-semibold mb-4 md:mb-6 flex items-center gap-2 border-b border-mid pb-3 md:pb-4">
             <CheckCircle2 size={18} className="text-terra" />
             ملخص الطلب
           </h2>
 
+          {selected ? <>
           <div className="flex justify-between items-center mb-5 md:mb-6">
             <div className="flex items-center gap-3">
               {/* Real product image from API */}
               <div className="w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden border-2 border-mid flex-shrink-0 bg-dark/30">
                
-                  <img src={Main_Image_Link} alt="كوشن Sukoon" className="w-full h-full object-cover" />
+                  {selected.image && <img src={selected.image} alt={checkoutName(selected)} className="w-full h-full object-cover" />}
                 
               </div>
               <div>
-                <div className="text-[14px] font-semibold">{ 'كوشن Sukoon'}</div>
-                <div className="text-[11px] text-light">{'لون اسود (Black)'}</div>
+                <div className="text-[14px] font-semibold">{checkoutName(selected)}</div>
                 {/* Real price from API */}
 
               </div>
@@ -226,6 +295,7 @@ export default function OrderPage() {
             <span className="text-[14px] md:text-[15px] font-semibold text-light">الإجمالي</span>
             <span className="text-[20px] md:text-[24px] font-bold text-white">{totalPrice} ج</span>
           </div>
+          </> : <p className="text-sm text-light">اختر المنتج لعرض ملخص الطلب</p>}
 
         </motion.div>
       </div>
