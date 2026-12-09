@@ -10,15 +10,13 @@ import toast from 'react-hot-toast';
 const API = process.env.NEXT_PUBLIC_API_URL || 'https://sukoon-api-w5fb.onrender.com/api';
 const ORDER_API = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'development'
   ? 'http://localhost:4000/api' : API);
-const optionLabel = product => product.optionNumber
-  ? `الخيار ${product.optionNumber.toLocaleString('ar-EG')}` : product.name;
-const checkoutName = product => product.optionNumber ? 'كوشن Sukoon' : product.name;
+const checkoutName = product => product.optionNumber === 1 ? 'Sukoon' : product.name;
 
-function ProductPhoto({ src }) {
+function ProductPhoto({ src, optionNumber }) {
   const [status, setStatus] = useState('loading');
 
   return (
-    <>
+    <span data-cushion={optionNumber} className="absolute inset-0 overflow-hidden">
       {status === 'loading' && (
         <span aria-hidden="true" className="absolute inset-0 bg-sand/40 motion-safe:animate-pulse" />
       )}
@@ -29,7 +27,7 @@ function ProductPhoto({ src }) {
         onError={() => setStatus('error')}
         className={`absolute inset-0 h-full w-full object-cover motion-safe:transition-opacity ${status === 'ready' ? 'opacity-100' : 'opacity-0'}`}
       />
-    </>
+    </span>
   );
 }
 
@@ -49,7 +47,10 @@ export default function OrderPage() {
   useEffect(() => {
     const controller = new AbortController();
     axios.get(`${API}/product`, { signal: controller.signal, timeout: 15000 }).then(({ data }) => {
-      setProducts(data.data.slice().sort((a, b) => (a.optionNumber ?? Infinity) - (b.optionNumber ?? Infinity)));
+      const catalog = data.data.map(product =>
+        product.optionNumber === 1 && !product.size ? { ...product, size: '32 × 22 cm' } : product
+      );
+      setProducts(catalog.sort((a, b) => (a.optionNumber ?? Infinity) - (b.optionNumber ?? Infinity)));
       setCatalogState('ready');
     }).catch(() => {
       if (!controller.signal.aborted) setCatalogState('error');
@@ -91,6 +92,9 @@ export default function OrderPage() {
 
       // Send Email Notification via EmailJS
       try {
+        const productName = checkoutName({ ...selected, name: order.productName || selected.name });
+        const productSize = order.productSize || selected.size;
+        const emailLabel = productSize ? `${productName} (${productSize})` : productName;
         await axios.post('https://api.emailjs.com/api/v1.0/email/send', {
           service_id: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID,
           template_id: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
@@ -99,12 +103,13 @@ export default function OrderPage() {
             customerName: formData.customerName,
             phoneNumber: formData.phoneNumber,
             location: formData.location,
-            productName: order.productName,
-            productOption: optionLabel({ ...order, name: order.productName }),
+            productName,
+            productSize,
+            productOption: emailLabel,
             productId: order.productId,
             unitPrice: order.unitPrice,
             // The existing hosted template renders the quantity line.
-            quantity: `${order.quantity} × ${optionLabel({ ...order, name: order.productName })}`,
+            quantity: `${order.quantity} × ${emailLabel}`,
             totalPrice: order.totalPrice,
           }
         });
@@ -165,15 +170,16 @@ export default function OrderPage() {
                 {products.map(product => (
                   <label key={product._id} className="relative min-w-0 cursor-pointer">
                     <input type="radio" name="productId" value={product._id} required
-                      aria-label={product.optionNumber === 1 ? 'كوشن Sukoon المستطيل' : product.optionNumber === 2 ? 'كوشن Sukoon المنحني' : product.name}
+                      aria-label={[checkoutName(product), product.size].filter(Boolean).join('، ')}
                       checked={selected?._id === product._id} onChange={() => setProductId(product._id)}
                       className="peer sr-only" />
                     <span className="relative flex h-full flex-col overflow-hidden rounded-xl border-2 border-sand transition-shadow peer-checked:border-deep peer-checked:bg-deep/5 peer-checked:ring-2 peer-checked:ring-deep peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-deep">
                       <span className="relative block aspect-[8/5] bg-sand/60">
-                        {product.image && <ProductPhoto key={product.image} src={product.image} />}
+                        {product.image && <ProductPhoto key={product.image} src={product.image} optionNumber={product.optionNumber} />}
                       </span>
                       <span className="block p-2 text-sm leading-5">
                         <span className="block truncate">{checkoutName(product)}</span>
+                        {product.size && <bdi className="block text-xs text-muted" dir="ltr">{product.size}</bdi>}
                         <span className="block">{product.price} ج</span>
                       </span>
                     </span>
@@ -285,11 +291,12 @@ export default function OrderPage() {
 
           <div className="mb-5 flex items-center justify-between gap-2 md:mb-6">
             <div className="flex min-w-0 items-center gap-3">
-              <div className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 border-mid bg-dark/30 md:h-20 md:w-20 ${catalogState === 'loading' ? 'motion-safe:animate-pulse' : ''}`}>
-                {selected?.image && <ProductPhoto key={selected.image} src={selected.image} />}
+              <div className={`relative aspect-[8/5] w-20 shrink-0 overflow-hidden rounded-xl border-2 border-mid bg-dark/30 md:w-24 ${catalogState === 'loading' ? 'motion-safe:animate-pulse' : ''}`}>
+                {selected?.image && <ProductPhoto key={selected.image} src={selected.image} optionNumber={selected.optionNumber} />}
               </div>
               <div className="truncate text-[14px] font-semibold">
                 <SummaryValue loading={catalogState === 'loading'}>{selected ? checkoutName(selected) : '—'}</SummaryValue>
+                {selected?.size && <bdi dir="ltr" className="block text-xs text-light">{selected.size}</bdi>}
               </div>
             </div>
             

@@ -11,11 +11,11 @@ import Image from "next/image";
 import StudyProblems from './StudyProblems';
 import CushionFeatures from './CushionFeatures';
 
-function HeroPhoto({ className, ...imageProps }) {
+function HeroPhoto({ className, optionNumber, ...imageProps }) {
   const [status, setStatus] = useState('loading');
 
   return (
-    <span className="relative block bg-sand">
+    <span data-cushion={optionNumber} className="relative block overflow-hidden bg-sand">
       {status === 'loading' && (
         <span aria-hidden="true" className="absolute inset-0 bg-terra/30 motion-safe:animate-pulse" />
       )}
@@ -163,7 +163,7 @@ export default function Home() {
                           if (heroSwiper.current?.allowClick) setIsImageZoomed(value => !value);
                         }}
                       >
-                        <HeroPhoto src={src} alt={index === 0 ? "كوشن سكون في الحقيبة" : "كوشن سكون من الأمام"}
+                        <HeroPhoto src={src} optionNumber={index + 1} alt={index === 0 ? "Sukoon في الحقيبة" : "Sukoon Max من الأمام"}
                           width={240} height={150} quality={100} priority={index === 0}
                           className="w-full h-[100px] sm:h-[120px] md:h-[150px] object-cover" />
                       </button>
@@ -188,7 +188,7 @@ export default function Home() {
                   animate={{ y: [0, -8, 0] }}
                   transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
                 >
-                  {"Sukoon"}
+                  {heroIndex === 1 ? 'Sukoon Max' : 'Sukoon'}
                 </motion.div>
               
 
@@ -299,8 +299,8 @@ export default function Home() {
         >
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x-reverse md:divide-x divide-sand text-center">
             <div className="py-4 md:py-0 md:px-5">
-              <div className="text-[22px] font-semibold text-deep mb-1">32x22 cm</div>
-              <div className="text-[12px] text-muted">المقاس المثالي</div>
+              <div className="text-sm font-semibold text-deep">Sukoon · <bdi>32 × 22 cm</bdi></div>
+              <div className="text-sm font-semibold text-deep">Sukoon Max · <bdi>43 × 34 cm</bdi></div>
             </div>
             <div className="py-4 md:py-0 md:px-5">
               <div className="text-[22px] font-semibold text-deep mb-1">اقل من 500 g</div>

@@ -272,7 +272,7 @@ export default function DashboardPage() {
                         <td className="p-4 text-[13px]" dir="ltr">{order.phoneNumber}</td>
                         <td className="p-4 text-[13px] text-muted max-w-[200px] truncate" title={order.location}>{order.location}</td>
                         <td className="p-4 text-[14px] font-semibold">{order.quantity}
-                          <div className="text-xs text-muted">{order.optionNumber ? `الخيار ${order.optionNumber}` : order.productName}</div>
+                          <div className="text-xs text-muted">{order.optionNumber === 1 ? 'Sukoon' : order.productName || (order.optionNumber && `الخيار ${order.optionNumber}`)} {order.productSize && <bdi>{order.productSize}</bdi>}</div>
                         </td>
                         <td className="p-4 text-[14px] font-bold text-terra">{order.totalPrice} ج</td>
                         <td className="p-4">

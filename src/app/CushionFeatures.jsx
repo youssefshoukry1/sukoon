@@ -133,7 +133,7 @@ export default function CushionFeatures() {
             <h3 className="mb-1 font-cairo text-base font-semibold">{active.title}</h3>
             <p className="text-[13px] leading-relaxed text-cream/85">{active.description}</p>
           </div>
-          <div role="group" aria-label="مميزات كوشن سكون" className="grid grid-cols-2 gap-2">
+          <div role="group" aria-label="مميزات Sukoon" className="grid grid-cols-2 gap-2">
             {features.map(feature => (
               <button
                 key={feature.id}

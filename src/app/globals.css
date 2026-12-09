@@ -1,6 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cairo:wght@300;400;500;600&display=swap');
 @import "tailwindcss";
 
+/* Match the photographed widths to the cushions' 32:43 width ratio. */
+[data-cushion="1"] { background-color: #b65e3a; }
+[data-cushion="1"] > img {
+  scale: 0.82;
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent),
+    linear-gradient(to bottom, transparent, black 6%, black 94%, transparent);
+  mask-composite: intersect;
+}
+[data-cushion="2"] > img { scale: 1.08; }
+
 @theme {
   --color-deep: #2C4A3E;
   --color-mid: #4A7C65;
