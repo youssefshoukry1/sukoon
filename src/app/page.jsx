@@ -42,7 +42,7 @@ export default function Home() {
         const res = await fetch('https://sukoon-api-w5fb.onrender.com/api/product');
         const data = await res.json();
         if (data.success && data.data && data.data.length > 0) {
-          setProductData(data.data[0]);
+          setProductData(data.data.find(product => product.optionNumber === 1));
         }
       } catch (error) {
         console.error("Failed to fetch product:", error);
@@ -116,10 +116,17 @@ export default function Home() {
               مصنوع خصيصاً لطلاب الثانوية العامة —<br />
               لاتكس طبيعي + كتان فاخر + سهل الحمل
             </motion.p>
-            <motion.div variants={fadeUp} className="flex justify-center md:justify-start items-baseline gap-3 mb-8">
+            <motion.div variants={fadeUp} className="mb-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 rounded-xl border border-sand px-3 py-2 md:justify-start">
+              <span className="basis-full text-sm font-semibold text-deep"><bdi>Sukoon</bdi></span>
               <span className="text-[18px] text-[#bbb] line-through">397 ج</span>
               <span className="text-[24px] md:text-[36px] font-semibold text-deep">{productData?.price ? productData.price : 297} ج</span>
               <span className="bg-terra-light text-terra text-[12px] font-semibold px-3 py-1 rounded-full">وفر {productData?.price ? 397 - productData.price : 100} ج</span>
+            </motion.div>
+            <motion.div variants={fadeUp} className="mb-8 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 rounded-xl border border-sand px-3 py-2 md:justify-start">
+              <span className="basis-full text-sm font-semibold text-deep"><bdi>Sukoon Max</bdi></span>
+              <span className="text-[18px] text-[#bbb] line-through">1400 ج</span>
+              <span className="text-[24px] md:text-[36px] font-semibold text-deep">750 ج</span>
+              <span className="bg-terra-light text-terra text-[12px] font-semibold px-3 py-1 rounded-full">وفر 650 ج</span>
             </motion.div>
             <motion.div variants={fadeUp} className="flex justify-center md:justify-start gap-3 flex-wrap">
               <Link href="/order" className="bg-deep text-cream rounded-lg px-8 py-3 font-semibold transition-transform hover:-translate-y-1 shadow-sm">
