@@ -113,11 +113,6 @@ export default function Home() {
               مصنوع خصيصاً لطلاب الثانوية العامة —<br />
               لاتكس طبيعي + كتان فاخر + سهل الحمل
             </motion.p>
-            <motion.div variants={fadeUp} className="mb-8 flex items-baseline justify-center gap-3 md:justify-start">
-              <span className="text-[18px] text-[#bbb] line-through">397 ج</span>
-              <span className="text-[24px] md:text-[36px] font-semibold text-deep">{productData?.price ? productData.price : 297} ج</span>
-              <span className="bg-terra-light text-terra text-[12px] font-semibold px-3 py-1 rounded-full">وفر {productData?.price ? 397 - productData.price : 100} ج</span>
-            </motion.div>
             <motion.div variants={fadeUp} className="flex justify-center md:justify-start gap-3 flex-wrap">
               <Link href="/order" className="bg-deep text-cream rounded-lg px-8 py-3 font-semibold transition-transform hover:-translate-y-1 shadow-sm">
                 اطلب دلوقتي
@@ -134,7 +129,7 @@ export default function Home() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
           >
-            <div className="relative w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] md:w-[320px] md:h-[320px] bg-sand rounded-full flex items-center justify-center mb-6 md:mb-8 transition-all">
+            <div className="relative w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] md:w-[320px] md:h-[320px] bg-sand rounded-full flex items-center justify-center transition-all">
               <div className={`relative w-[170px] sm:w-[200px] md:w-[240px] ${isImageZoomed ? "z-30" : "z-10"}`}>
                 <button
                   type="button"
@@ -168,6 +163,12 @@ export default function Home() {
                   { "معمول علشانك"}
                 </motion.div>
             </div>
+
+            <p className="mt-3 mb-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+              <del className="text-sm text-muted">397 ج</del>
+              <strong className="text-2xl font-semibold text-deep md:text-3xl">{productData?.price ?? 297} ج</strong>
+              <span className="rounded-full bg-terra-light px-3 py-1 text-xs font-semibold text-terra">وفر {397 - (productData?.price ?? 297)} ج</span>
+            </p>
 
             {/* Sub Images Swiper */}
             
