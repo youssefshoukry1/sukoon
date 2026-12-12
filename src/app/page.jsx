@@ -141,7 +141,11 @@ export default function Home() {
                   <HeroPhoto src={Main_Image_Link} alt="Sukoon في الحقيبة" width={240} height={150} quality={100} priority
                     className="h-[100px] w-full object-cover sm:h-[120px] md:h-[150px]" />
                 </button>
-                <span aria-hidden="true" className="absolute top-full left-1/2 mt-1.5 h-2.5 w-8 -translate-x-1/2 rounded-full bg-mid md:h-3 md:w-11" />
+                <p className="absolute inset-x-0 top-full mt-1 flex items-center justify-center gap-2 whitespace-nowrap leading-none">
+                  <del className="text-[11px] text-muted md:text-sm">397 ج</del>
+                  <strong className="text-base font-semibold text-deep md:text-xl">{productData?.price ?? 297} ج</strong>
+                  <span className="rounded-full bg-terra-light px-2 py-0.5 text-[10px] font-semibold text-terra md:text-xs">وفر {397 - (productData?.price ?? 297)} ج</span>
+                </p>
               </div>
 
               
@@ -156,19 +160,13 @@ export default function Home() {
 
               
                 <motion.div
-                  className="absolute bottom-4 sm:bottom-8 md:bottom-10 right-0 sm:right-2 md:right-5 bg-deep text-cream text-[10px] md:text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap shadow-md z-20"
+                  className="absolute bottom-0 sm:bottom-2 md:bottom-4 right-0 sm:right-2 md:right-5 bg-deep text-cream text-[10px] md:text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap shadow-md z-20"
                   animate={{ y: [0, 8, 0] }}
                   transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
                 >
                   { "معمول علشانك"}
                 </motion.div>
             </div>
-
-            <p className="mt-3 mb-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-              <del className="text-sm text-muted">397 ج</del>
-              <strong className="text-2xl font-semibold text-deep md:text-3xl">{productData?.price ?? 297} ج</strong>
-              <span className="rounded-full bg-terra-light px-3 py-1 text-xs font-semibold text-terra">وفر {397 - (productData?.price ?? 297)} ج</span>
-            </p>
 
             {/* Sub Images Swiper */}
             
