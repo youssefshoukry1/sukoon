@@ -51,6 +51,9 @@ export default function OrderPage() {
         product.optionNumber === 1 && !product.size ? { ...product, size: '32 × 22 cm' } : product
       );
       setProducts(catalog.sort((a, b) => (a.optionNumber ?? Infinity) - (b.optionNumber ?? Infinity)));
+      if (new URLSearchParams(window.location.search).get('product') === 'max') {
+        setProductId(catalog.find(product => product.optionNumber === 2)?._id ?? '');
+      }
       setCatalogState('ready');
     }).catch(() => {
       if (!controller.signal.aborted) setCatalogState('error');
