@@ -61,6 +61,12 @@ export default function OrderPage() {
     return () => controller.abort();
   }, [attempt]);
   const [loading, setLoading] = useState(false);
+  const [celebration, setCelebration] = useState(null);
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = window.setTimeout(() => setCelebration(null), 2300);
+    return () => window.clearTimeout(timer);
+  }, [celebration]);
   const SHIPPING_COST = 50;
 
   const [formData, setFormData] = useState({
@@ -94,6 +100,8 @@ export default function OrderPage() {
       });
 
       // Send Email Notification via EmailJS
+      toast.success('تم تسجيل طلبك بنجاح! هنتواصل معاك قريب.');
+      if (!reduceMotion) setCelebration(order._id || Date.now());
       try {
         const productName = checkoutName({ ...selected, name: order.productName || selected.name });
         const productSize = order.productSize || selected.size;
@@ -120,7 +128,6 @@ export default function OrderPage() {
         console.error("Failed to send EmailJS notification:", emailErr);
       }
 
-      toast.success('تم تسجيل طلبك بنجاح! هنتواصل معاك قريب.');
       setProductId('');
       setFormData({
         customerName: '',
@@ -139,6 +146,20 @@ export default function OrderPage() {
 
   return (
     <div className="min-h-screen bg-cream font-cairo text-dark pb-20">
+      {celebration && !reduceMotion && (
+        <div key={celebration} aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
+          {Array.from({ length: 32 }, (_, i) => (
+            <motion.span
+              key={i}
+              className="absolute -top-4 h-3 w-1.5 rounded-sm"
+              style={{ left: `${(i * 37) % 100}%`, backgroundColor: ['#4a7c65', '#c4795a', '#e4bd71', '#8ab5a0'][i % 4] }}
+              initial={{ opacity: 1, y: '0vh', rotate: i * 29 }}
+              animate={{ opacity: [1, 1, 0], y: '94vh', x: [0, (i % 7 - 3) * 14, (i % 5 - 2) * 22], rotate: i * 29 + 230 }}
+              transition={{ duration: 1.4 + (i % 4) * 0.15, delay: (i % 6) * 0.06, ease: 'easeIn' }}
+            />
+          ))}
+        </div>
+      )}
       {/* HEADER */}
       <nav className="bg-deep px-6 md:px-[5%] flex items-center h-16 sticky top-0 z-50 shadow-md">
         <Link href="/" className="flex items-center gap-2 text-cream hover:text-light transition-colors">
