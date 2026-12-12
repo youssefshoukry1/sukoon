@@ -251,23 +251,9 @@ export default function Home() {
             <p className="mt-3 text-sm leading-relaxed text-cream/85">بمقاس <bdi>٤٣ × ٣٤</bdi> سم، سكون ماكس يستحمل عدد ساعات أكبر من القعدة.</p>
           </div>
           <figure className="mx-auto w-full max-w-[320px] md:col-start-2 md:row-span-2 md:row-start-1">
-            <div className="relative mr-7">
-              <div className="mb-2 border-b border-light/60 pb-1 text-center text-xs">٤٣ سم</div>
-              <div className="absolute -right-7 top-1/2 text-xs [writing-mode:vertical-rl]">٣٤ سم</div>
-              <div className="relative aspect-[43/34]">
-                <Image src="/new_product/newproduct2.jpg" alt="كوشن Sukoon Max" fill sizes="(max-width: 640px) 75vw, 292px" className="rounded-xl object-cover" />
-                <div className="pointer-events-none absolute inset-x-[4%] top-[10%] bottom-[5%] grid place-items-center">
-                  <motion.div initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.7 }}
-                    variants={{ hidden: { opacity: 0, scaleX: 0.92 }, shown: { opacity: 1, scaleX: 1 } }}
-                    transition={{ duration: 0.7 }}
-                    className="h-[64.7059%] w-[74.4186%] rounded-[15%] border-2 border-dashed border-cream/90 motion-reduce:!transform-none motion-reduce:!opacity-100" />
-                </div>
-              </div>
+            <div className="relative aspect-[43/34]">
+              <Image src="/new_product/newproduct2-orange.webp" alt="كوشن Sukoon Max" fill sizes="(max-width: 640px) 75vw, 320px" className="rounded-xl object-cover" />
             </div>
-            <figcaption className="mt-3 flex items-center justify-center gap-2 text-xs">
-              <span aria-hidden="true" className="w-6 border-t-2 border-dashed border-cream/90" />
-              <bdi>Sukoon · 32 × 22 cm</bdi>
-            </figcaption>
           </figure>
           <Link href="/order?product=max" className="justify-self-start rounded-lg bg-terra px-6 py-3 text-sm font-semibold text-white md:col-start-1">
             اطلب <bdi>Sukoon Max</bdi> بـ 750 ج
