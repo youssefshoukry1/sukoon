@@ -255,9 +255,8 @@ export default function Home() {
               <div className="mb-2 border-b border-light/60 pb-1 text-center text-xs">٤٣ سم</div>
               <div className="absolute -right-7 top-1/2 text-xs [writing-mode:vertical-rl]">٣٤ سم</div>
               <div className="relative aspect-[43/34]">
-                <div aria-hidden="true" className="absolute inset-0 bg-[url('/new_product/newproduct2-orange.webp')] bg-center bg-no-repeat"
-                  style={{ backgroundSize: '152% 130%', clipPath: 'polygon(0 60%,3% 39%,10% 19%,16% 6%,23% 1%,30% 2%,36% 9%,44% 23%,49% 25%,54% 22%,63% 6%,69% 1%,76% 1%,84% 7%,91% 22%,97% 50%,100% 76%,98% 90%,92% 97%,75% 100%,19% 100%,7% 97%,2% 89%)' }} />
-                <div className="absolute inset-0 grid place-items-center">
+                <Image src="/new_product/newproduct2.jpg" alt="كوشن Sukoon Max" fill sizes="(max-width: 640px) 75vw, 292px" className="rounded-xl object-cover" />
+                <div className="pointer-events-none absolute inset-x-[4%] top-[10%] bottom-[5%] grid place-items-center">
                   <motion.div initial="hidden" whileInView="shown" viewport={{ once: true, amount: 0.7 }}
                     variants={{ hidden: { opacity: 0, scaleX: 0.92 }, shown: { opacity: 1, scaleX: 1 } }}
                     transition={{ duration: 0.7 }}
