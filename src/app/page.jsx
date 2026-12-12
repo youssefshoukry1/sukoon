@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Truck, ThumbsUp, CheckCircle2 } from 'lucide-react';
@@ -30,8 +30,6 @@ function HeroPhoto({ className, optionNumber, ...imageProps }) {
 }
 
 export default function Home() {
-  const heroSwiper = useRef(null);
-  const [heroIndex, setHeroIndex] = useState(0);
   const [productData, setProductData] = useState(null);
   const [isImageZoomed, setIsImageZoomed] = useState(false);
   const [zoomedSubImage, setZoomedSubImage] = useState(null);
@@ -66,7 +64,6 @@ export default function Home() {
 
   const Main_Image_Link = "/new_product/sukoon-bag-orange.webp";
 
-  const heroImages = [Main_Image_Link, "/new_product/newproduct2-orange.webp"];
 
   const Sub_Images_Links = [
     'https://res.cloudinary.com/dgksfb9g4/image/upload/f_auto,q_auto/v1782316916/Artboard_3_ip10hj.png',
@@ -116,17 +113,10 @@ export default function Home() {
               مصنوع خصيصاً لطلاب الثانوية العامة —<br />
               لاتكس طبيعي + كتان فاخر + سهل الحمل
             </motion.p>
-            <motion.div variants={fadeUp} className="mb-3 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 rounded-xl border border-sand px-3 py-2 md:justify-start">
-              <span className="basis-full text-sm font-semibold text-deep"><bdi>Sukoon</bdi></span>
+            <motion.div variants={fadeUp} className="mb-8 flex items-baseline justify-center gap-3 md:justify-start">
               <span className="text-[18px] text-[#bbb] line-through">397 ج</span>
               <span className="text-[24px] md:text-[36px] font-semibold text-deep">{productData?.price ? productData.price : 297} ج</span>
               <span className="bg-terra-light text-terra text-[12px] font-semibold px-3 py-1 rounded-full">وفر {productData?.price ? 397 - productData.price : 100} ج</span>
-            </motion.div>
-            <motion.div variants={fadeUp} className="mb-8 flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1 rounded-xl border border-sand px-3 py-2 md:justify-start">
-              <span className="basis-full text-sm font-semibold text-deep"><bdi>Sukoon Max</bdi></span>
-              <span className="text-[18px] text-[#bbb] line-through">1400 ج</span>
-              <span className="text-[24px] md:text-[36px] font-semibold text-deep">750 ج</span>
-              <span className="bg-terra-light text-terra text-[12px] font-semibold px-3 py-1 rounded-full">وفر 650 ج</span>
             </motion.div>
             <motion.div variants={fadeUp} className="flex justify-center md:justify-start gap-3 flex-wrap">
               <Link href="/order" className="bg-deep text-cream rounded-lg px-8 py-3 font-semibold transition-transform hover:-translate-y-1 shadow-sm">
@@ -146,47 +136,17 @@ export default function Home() {
           >
             <div className="relative w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] md:w-[320px] md:h-[320px] bg-sand rounded-full flex items-center justify-center mb-6 md:mb-8 transition-all">
               <div className={`relative w-[170px] sm:w-[200px] md:w-[240px] ${isImageZoomed ? "z-30" : "z-10"}`}>
-                <Swiper
-                  modules={[Autoplay]}
-                  autoplay={{ delay: 2500, disableOnInteraction: false }}
-                  loop
-                  onSwiper={(swiper) => { heroSwiper.current = swiper; }}
-                  onSlideChange={(swiper) => {
-                    setHeroIndex(swiper.realIndex);
-                    setIsImageZoomed(false);
-                  }}
-                  className={`rounded-[24px] sm:rounded-[30px] md:rounded-[40px] shadow-lg transition-transform duration-500 ${isImageZoomed ? "scale-150" : ""}`}
+                <button
+                  type="button"
+                  aria-label="تكبير صورة Sukoon"
+                  aria-pressed={isImageZoomed}
+                  onClick={event => { event.stopPropagation(); setIsImageZoomed(value => !value); }}
+                  className={`block w-full overflow-hidden rounded-[24px] shadow-lg transition-transform sm:rounded-[30px] md:rounded-[40px] ${isImageZoomed ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in'}`}
                 >
-                  {heroImages.map((src, index) => (
-                    <SwiperSlide key={src}>
-                      <button
-                        type="button"
-                        tabIndex={heroIndex === index ? 0 : -1}
-                        aria-pressed={isImageZoomed && heroIndex === index}
-                        aria-label={`تكبير صورة المنتج ${index + 1}`}
-                        className="block w-full cursor-zoom-in"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          if (heroSwiper.current?.allowClick) setIsImageZoomed(value => !value);
-                        }}
-                      >
-                        <HeroPhoto src={src} optionNumber={index + 1} alt={index === 0 ? "Sukoon في الحقيبة" : "Sukoon Max من الأمام"}
-                          width={240} height={150} quality={100} priority={index === 0}
-                          className="w-full h-[100px] sm:h-[120px] md:h-[150px] object-cover" />
-                      </button>
-                    </SwiperSlide>
-                  ))}
-                </Swiper>
-                <div role="group" aria-label="صور المنتج" className="absolute top-full left-1/2 -translate-x-1/2 flex">
-                  {heroImages.map((src, index) => (
-                    <button key={src} type="button" aria-label={`عرض الصورة ${index + 1}`}
-                      aria-current={heroIndex === index ? "true" : undefined}
-                      onClick={() => heroSwiper.current?.slideToLoop(index)}
-                      className="flex h-6 min-w-6 items-center justify-center cursor-pointer">
-                      <span className={`h-2 rounded-full bg-mid transition-all ${heroIndex === index ? "w-6" : "w-2 opacity-40"}`} />
-                    </button>
-                  ))}
-                </div>
+                  <HeroPhoto src={Main_Image_Link} alt="Sukoon في الحقيبة" width={240} height={150} quality={100} priority
+                    className="h-[100px] w-full object-cover sm:h-[120px] md:h-[150px]" />
+                </button>
+                <span aria-hidden="true" className="absolute top-full left-1/2 mt-1.5 h-2.5 w-8 -translate-x-1/2 rounded-full bg-mid md:h-3 md:w-11" />
               </div>
 
               
@@ -195,7 +155,7 @@ export default function Home() {
                   animate={{ y: [0, -8, 0] }}
                   transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
                 >
-                  {heroIndex === 1 ? 'Sukoon Max' : 'Sukoon'}
+                  Sukoon
                 </motion.div>
               
 
@@ -252,7 +212,7 @@ export default function Home() {
           </div>
           <figure className="mx-auto w-full max-w-[320px] md:col-start-2 md:row-span-2 md:row-start-1">
             <div className="relative aspect-[43/34]">
-              <Image src="/new_product/newproduct2-orange.webp" alt="كوشن Sukoon Max" fill sizes="(max-width: 640px) 75vw, 320px" className="rounded-xl object-cover" />
+              <Image src="/new_product/sukoon-max-detail.webp" alt="كوشن Sukoon Max" fill quality={95} sizes="(max-width: 416px) 100vw, 408px" className="rounded-xl object-cover" />
             </div>
           </figure>
           <Link href="/order?product=max" className="justify-self-start rounded-lg bg-terra px-6 py-3 text-sm font-semibold text-white md:col-start-1">
